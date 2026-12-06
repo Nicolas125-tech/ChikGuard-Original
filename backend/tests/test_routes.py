@@ -22,7 +22,12 @@ sys.modules["aiortc"] = MagicMock()
 sys.modules["aiortc.contrib.media"] = MagicMock()
 sys.modules["av"] = MagicMock()
 
-# Patch require_auth before importing routes
+# Auth bypass used ONLY by the routes tests in this module. It is installed
+# by the ``app`` fixture below (which imports/reloads the routes module so
+# the blueprint binds it) and removed again on teardown. Installing it at
+# module import time leaked into every other test module collected in the
+# same pytest session (e.g. sync_api bound the dummy instead of the real
+# ``require_auth``, so its unauthorized tests got 200/500 instead of 401).
 import src.security.auth
 def dummy_require_auth(*args, **kwargs):
     def decorator(f):
@@ -32,12 +37,6 @@ def dummy_require_auth(*args, **kwargs):
             return f(*args, **kwargs)
         return decorated
     return decorator
-src.security.auth.require_auth = dummy_require_auth
-import sys
-if 'src.presentation.api.fastapi_webrtc' in sys.modules:
-    sys.modules.pop('src.presentation.api.fastapi_webrtc')
-
-from src.presentation.api.routes import create_api_blueprint
 
 @pytest.fixture
 def deps():
@@ -49,10 +48,40 @@ def deps():
 
 @pytest.fixture
 def app(deps):
-    app = Flask(__name__)
-    bp = create_api_blueprint(deps)
-    app.register_blueprint(bp)
-    return app
+    """Flask app with auth bypassed, scoped to the routes tests only.
+
+    Installs ``dummy_require_auth`` and (re)loads the routes module so the
+    blueprint binds the dummy, then restores the real ``require_auth`` on
+    teardown. ``sync_api`` is reloaded after the restore if it was imported
+    while the dummy was active, so it binds the real auth again.
+    """
+    import src.security.auth as auth_module
+
+    original_require_auth = auth_module.require_auth
+    auth_module.require_auth = dummy_require_auth
+    routes_module = None
+    try:
+        if "src.presentation.api.routes" in sys.modules:
+            routes_module = sys.modules["src.presentation.api.routes"]
+            if routes_module.require_auth is not dummy_require_auth:
+                importlib.reload(routes_module)
+        else:
+            import src.presentation.api.routes as routes_module
+
+        flask_app = Flask(__name__)
+        flask_app.register_blueprint(routes_module.create_api_blueprint(deps))
+        yield flask_app
+    finally:
+        auth_module.require_auth = original_require_auth
+        # Rebind the routes module to the real require_auth so blueprint
+        # creations outside this fixture are authenticated again.
+        if routes_module is not None:
+            routes_module.require_auth = original_require_auth
+        # If sync_api was imported while the dummy was active, reload it
+        # now so it binds the restored (real) require_auth.
+        sync_module = sys.modules.get("src.presentation.api.sync_api")
+        if sync_module is not None and getattr(sync_module, "require_auth", None) is dummy_require_auth:
+            importlib.reload(sync_module)
 
 @pytest.fixture
 def client(app):
