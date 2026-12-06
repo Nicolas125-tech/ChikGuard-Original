@@ -35,7 +35,7 @@ export default function WeightForecastChart({ token, serverIP }) {
 
   if (loading) {
     return (
-      <div className="card-premium p-6 flex flex-col items-center justify-center h-80 animate-pulse mt-6">
+      <div className="card-premium p-6 flex flex-col items-center justify-center h-80 animate-pulse">
         <div className="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mb-4"></div>
         <p className="text-slate-400 font-medium tracking-wide">Modelando Regressão Polinomial (IA)...</p>
       </div>
@@ -44,8 +44,8 @@ export default function WeightForecastChart({ token, serverIP }) {
 
   if (error) {
     return (
-      <div className="card-premium p-6 flex flex-col items-center justify-center h-80 border-rose-500/30 mt-6">
-        <AlertCircle className="text-rose-400 mb-2" size={32} />
+      <div className="card-premium p-6 flex flex-col items-center justify-center h-80 border-rose-500/30">
+        <AlertCircle aria-hidden="true" className="text-rose-400 mb-2" size={32} />
         <p className="text-slate-300 font-medium">{error}</p>
         <p className="text-slate-500 text-sm mt-2 text-center">A IA precisa de pelo menos 3 dias de histórico de peso para traçar a curva de crescimento.</p>
       </div>
@@ -67,12 +67,12 @@ export default function WeightForecastChart({ token, serverIP }) {
   }));
 
   return (
-    <div className="card-premium p-6 animate-fade-in-up mt-6 border-emerald-500/20">
+    <div className="card-premium p-6 border-emerald-500/20">
       <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
         <div>
           <div className="flex items-center gap-2 text-slate-400 font-semibold text-xs uppercase tracking-widest mb-1">
             <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-              <TrendingUp size={16} className="text-emerald-400" />
+              <TrendingUp aria-hidden="true" size={16} className="text-emerald-400" />
             </div>
             Previsão de Abate via IA (Machine Learning)
           </div>
@@ -82,7 +82,7 @@ export default function WeightForecastChart({ token, serverIP }) {
         {target_date && (
           <div className="md:text-right bg-slate-900/50 p-3 rounded-xl border border-slate-800">
             <p className="text-xs text-slate-400 font-medium uppercase tracking-widest">Peso Alvo Atingido Em</p>
-            <p className="text-2xl font-black text-emerald-400">{new Date(target_date).toLocaleDateString('pt-BR')}</p>
+            <p className="text-2xl font-black text-emerald-400 tabular-nums">{new Date(target_date).toLocaleDateString('pt-BR')}</p>
           </div>
         )}
       </div>

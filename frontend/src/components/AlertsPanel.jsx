@@ -83,7 +83,7 @@ export default function AlertsPanel({ serverIP, prefs, token, cameras = [], acti
   return (
     <div className="space-y-3 sm:space-y-4 max-w-5xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 px-2 gap-4">
-        <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">Alertas do Sistema - <span className="text-emerald-400">{farmName}</span></h2>
+        <p className="text-xl sm:text-2xl font-bold text-white tracking-tight">Alertas do Sistema - <span className="text-emerald-400">{farmName}</span></p>
         <div className="flex items-center gap-3">
           {visibleAlerts.length > 0 && (
             <button aria-label="Limpar todos os alertas" onClick={clearAll} className="text-xs font-semibold text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg transition-colors border border-slate-700 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 focus:outline-none">

@@ -6,6 +6,9 @@
    ═══════════════════════════════════════════════════════════════ */
 
 :root {
+  /* Tema escuro: controles nativos (select, scrollbar) seguem o tema */
+  color-scheme: dark;
+
   /* ── Brand Palette (HSL) ─────────────────────────────────── */
   --cg-emerald-50:  160 84% 95%;
   --cg-emerald-100: 160 80% 88%;
@@ -276,6 +279,20 @@ code, .font-mono, [class*="font-mono"] {
 .stagger-4 { animation-delay: 0.2s; }
 .stagger-5 { animation-delay: 0.25s; }
 .stagger-6 { animation-delay: 0.3s; }
+
+/* ═══════════════════════════════════════════════════════════════
+   Movimento reduzido — desabilita animações de entrada e
+   transições para quem prefere menos movimento
+   ═══════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 
 /* ═══════════════════════════════════════════════════════════════
    Glassmorphism Utilities

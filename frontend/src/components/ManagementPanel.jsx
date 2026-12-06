@@ -126,9 +126,9 @@ export default function ManagementPanel({ serverIP, prefs, token, cameras = [], 
     return (
       <div className="space-y-4 sm:space-y-6">
         <div className="mb-2">
-          <h2 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+          <p className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
             Gestão Avançada - <span className="text-emerald-400">{farmName}</span>
-          </h2>
+          </p>
           <p className="text-slate-400 text-sm mt-1">Dados de crescimento, financeiro e saúde avançada.</p>
         </div>
         <div className="bg-slate-900 border border-slate-800 rounded-3xl p-12 flex items-center justify-center min-h-[400px]">
@@ -141,9 +141,9 @@ export default function ManagementPanel({ serverIP, prefs, token, cameras = [], 
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="mb-2">
-        <h2 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+        <p className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
           Gestão Avançada - <span className="text-emerald-400">{farmName}</span>
-        </h2>
+        </p>
         <p className="text-slate-400 text-sm mt-1">Dados de crescimento, financeiro e saúde avançada.</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
