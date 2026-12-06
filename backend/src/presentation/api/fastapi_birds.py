@@ -39,7 +39,11 @@ def get_live_birds(user: UserContext = Depends(get_current_user)):
         "count": len(items),
         "ttl_seconds": BIRD_LIVE_TTL_SEC,
         "items": items,
-        "species_counts": species_counts,
+        # species_counts é o dict global compartilhado e pode conter a chave
+        # "huddling_status" (string) escrita pelo CV runner; o schema
+        # BirdsLiveResponse exige Dict[str, int], então só expomos os
+        # valores inteiros, como o endpoint fazia antes da mutação in-place.
+        "species_counts": {k: v for k, v in species_counts.items() if isinstance(v, int)},
     }
 
 @router_birds.get("/history")
