@@ -153,7 +153,7 @@ export default function LandingPage({ onLoginClick }) {
 
       {/* Footer */}
       <footer className="relative z-10 border-t border-slate-800/40 py-6 text-center text-xs text-slate-600">
-        © {new Date().getFullYear()} ChickGuard AI, Todos os direitos reservados.
+        © {new Date().getFullYear()} ChikGuard AI, Todos os direitos reservados.
       </footer>
     </div>
   );

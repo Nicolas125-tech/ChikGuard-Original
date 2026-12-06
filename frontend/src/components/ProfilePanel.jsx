@@ -72,7 +72,7 @@ export default function ProfilePanel({ role, cameras = [] }) {
     <div className="w-full max-w-4xl mx-auto space-y-6">
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h2 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-200 tracking-tight">Meu Perfil</h2>
+          <p className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-200 tracking-tight">Meu Perfil</p>
           <p className="text-slate-400 mt-1">Gerencie suas informações pessoais e segurança da conta.</p>
         </div>
         <div className="hidden sm:flex items-center gap-2 bg-slate-800/50 px-4 py-2 rounded-full border border-slate-700/50 backdrop-blur-md">

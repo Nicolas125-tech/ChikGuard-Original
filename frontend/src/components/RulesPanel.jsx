@@ -104,7 +104,7 @@ export default function RulesPanel({ serverIP }) {
         <div className="bg-indigo-500/20 p-2.5 rounded-xl border border-indigo-500/30">
           <ServerCog size={24} className="text-indigo-400" />
         </div>
-        <h2 className="text-2xl font-bold text-white tracking-tight">Motor de Regras (No-Code)</h2>
+        <p className="text-2xl font-bold text-white tracking-tight">Motor de Regras (No-Code)</p>
       </div>
       <p className="text-slate-400 text-sm mb-8 leading-relaxed ml-1">
         Crie lógicas de automação customizadas para que o ChikGuard tome decisões sozinho com base nos sensores.

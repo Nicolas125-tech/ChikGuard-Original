@@ -127,12 +127,6 @@ export default function OverviewPanel({ token, serverIP, prefs, cameras = [], ac
   if (error) {
     return (
       <div className="space-y-6">
-        <div className="mb-2">
-          <h2 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            Visão Geral - <span className="text-emerald-400">{activeCameraName}</span>
-          </h2>
-          <p className="text-slate-400 text-sm mt-1">Monitoramento de telemetria e visão computacional em tempo real.</p>
-        </div>
         <div className="bg-slate-900 border border-slate-800 rounded-3xl p-12 flex items-center justify-center min-h-[400px]">
           <QueryErrorState message={error} onRetry={fetchSummary} />
         </div>
@@ -142,152 +136,125 @@ export default function OverviewPanel({ token, serverIP, prefs, cameras = [], ac
 
   return (
     <div className="space-y-6">
-      <div className="mb-2">
-        <h2 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-          Visão Geral - <span className="text-emerald-400">{activeCameraName}</span>
-        </h2>
-        <p className="text-slate-400 text-sm mt-1">Monitoramento de telemetria e visão computacional em tempo real.</p>
-      </div>
-
+      {/* ── Faixa de status das granjas ── */}
       {cameras.length > 1 && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 animate-fade-in-down mb-6">
+        <section aria-label={`Status das granjas — ${activeCameraName}`} className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
           <div className="bg-slate-900/50 backdrop-blur-md border border-slate-800 rounded-2xl p-4 flex items-center justify-between shadow-lg">
             <div>
               <p className="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-1">Total Granjas</p>
-              <p className="text-3xl font-black text-white">{cameras.length}</p>
+              <p className="text-3xl font-black text-white tabular-nums">{cameras.length}</p>
             </div>
             <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700/50 shadow-inner">
-              <Database className="text-slate-400" size={20} />
+              <Database aria-hidden="true" className="text-slate-400" size={20} />
             </div>
           </div>
           <div className="bg-slate-900/50 backdrop-blur-md border border-slate-800 rounded-2xl p-4 flex items-center justify-between shadow-lg">
             <div>
               <p className="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-1">Online</p>
-              <p className="text-3xl font-black text-emerald-400">{onlineFarms}</p>
+              <p className="text-3xl font-black text-emerald-400 tabular-nums">{onlineFarms}</p>
             </div>
             <div className="bg-emerald-500/10 p-3 rounded-xl border border-emerald-500/20 shadow-inner">
-              <Activity className="text-emerald-400" size={20} />
+              <Activity aria-hidden="true" className="text-emerald-400" size={20} />
             </div>
           </div>
           <div className="bg-slate-900/50 backdrop-blur-md border border-slate-800 rounded-2xl p-4 flex items-center justify-between shadow-lg">
             <div>
               <p className="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-1">Offline</p>
-              <p className={`text-3xl font-black ${offlineFarms > 0 ? 'text-rose-400' : 'text-slate-300'}`}>{offlineFarms}</p>
+              <p className={`text-3xl font-black tabular-nums ${offlineFarms > 0 ? 'text-rose-400' : 'text-slate-300'}`}>{offlineFarms}</p>
             </div>
             <div className={`${offlineFarms > 0 ? 'bg-rose-500/10 border-rose-500/20' : 'bg-slate-800/80 border-slate-700/50'} p-3 rounded-xl border shadow-inner`}>
-              <Minus className={offlineFarms > 0 ? 'text-rose-400' : 'text-slate-400'} size={20} />
+              <Minus aria-hidden="true" className={offlineFarms > 0 ? 'text-rose-400' : 'text-slate-400'} size={20} />
             </div>
           </div>
-        </div>
+        </section>
       )}
 
+      {/* ── KPIs: temperatura (métrica principal), detecções IA, conforto ── */}
       <div className="grid gap-5 grid-cols-1 md:grid-cols-3">
-      {/* ── Temperatura ── */}
-      <div 
-        onClick={() => onTabChange && onTabChange('climate')}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onTabChange && onTabChange('climate');
-          }
-        }}
-        className="card-premium p-6 animate-fade-in-up stagger-1 hover-lift cursor-pointer hover:border-rose-500/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
-        role="button" aria-label="Abrir painel de clima"
-        tabIndex={0}
-      >
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2 text-slate-400 font-semibold text-xs uppercase tracking-widest">
-            <div className="p-2 rounded-lg bg-rose-500/10 border border-rose-500/20">
-              <Thermometer size={16} className="text-rose-400" />
+        <button
+          type="button"
+          onClick={() => onTabChange && onTabChange('climate')}
+          aria-label="Abrir painel de clima"
+          className="card-premium p-6 hover-lift cursor-pointer hover:border-rose-500/40 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2 text-slate-400 font-semibold text-xs uppercase tracking-widest">
+              <div className="p-2 rounded-lg bg-rose-500/10 border border-rose-500/20">
+                <Thermometer aria-hidden="true" size={16} className="text-rose-400" />
+              </div>
+              Temperatura
             </div>
-            Temperatura
+            {tempTrend && (
+              <div className={`flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-lg ${
+                tempTrend === 'up' ? 'text-rose-400 bg-rose-500/10' :
+                tempTrend === 'down' ? 'text-blue-400 bg-blue-500/10' :
+                'text-slate-400 bg-slate-800'
+              }`}>
+                {tempTrend === 'up' ? <TrendingUp aria-hidden="true" size={12}/> : tempTrend === 'down' ? <TrendingDown aria-hidden="true" size={12}/> : <Minus aria-hidden="true" size={12}/>}
+                {tempTrend === 'up' ? 'Subindo' : tempTrend === 'down' ? 'Caindo' : 'Estável'}
+              </div>
+            )}
           </div>
-          {tempTrend && (
-            <div className={`flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-lg ${
-              tempTrend === 'up' ? 'text-rose-400 bg-rose-500/10' :
-              tempTrend === 'down' ? 'text-blue-400 bg-blue-500/10' :
-              'text-slate-400 bg-slate-800'
-            }`}>
-              {tempTrend === 'up' ? <TrendingUp size={12}/> : tempTrend === 'down' ? <TrendingDown size={12}/> : <Minus size={12}/>}
-              {tempTrend === 'up' ? 'Subindo' : tempTrend === 'down' ? 'Caindo' : 'Estável'}
+          <div className="text-5xl font-black text-white mb-3 tracking-tighter tabular-nums">
+            <AnimatedNum value={temp} decimals={1} /> <span className="text-3xl text-slate-500 font-bold">°C</span>
+          </div>
+          <div className="inline-flex px-3 py-1.5 rounded-lg font-semibold text-xs bg-slate-950/60 border border-slate-800/50 text-slate-400">
+            {dados?.status || 'Aguardando Conexão'}
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onTabChange && onTabChange('birds')}
+          aria-label="Abrir painel de aves"
+          className="card-premium p-6 hover-lift cursor-pointer hover:border-indigo-500/40 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+        >
+          <div className="flex justify-between items-start mb-4">
+            <div className="flex items-center gap-2 text-slate-400 font-semibold text-xs uppercase tracking-widest">
+              <div className="p-2 rounded-lg bg-indigo-500/10 border border-indigo-500/20">
+                <Bird aria-hidden="true" size={16} className="text-indigo-400" />
+              </div>
+              Detecções IA
             </div>
-          )}
-        </div>
-        <div className="text-5xl font-black text-white mb-3 tracking-tighter">
-          <AnimatedNum value={temp} decimals={1} /> <span className="text-3xl text-slate-500 font-bold">°C</span>
-        </div>
-        <div className="inline-flex px-3 py-1.5 rounded-lg font-semibold text-xs bg-slate-950/60 border border-slate-800/50 text-slate-400">
-          {dados?.status || 'Aguardando Conexão'}
-        </div>
+            <div aria-hidden="true" className="status-dot online" />
+          </div>
+          <div className="text-5xl font-black text-white tracking-tighter tabular-nums">
+            <AnimatedNum value={contagem} /> <span className="text-lg text-slate-500 font-bold uppercase ml-1">aves</span>
+          </div>
+          <div className="mt-4 flex gap-2">
+            <span className="text-xs font-medium text-slate-500 bg-slate-950/60 px-2.5 py-1 rounded-lg border border-slate-800/50">
+              YOLO v8 • ByteTrack
+            </span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onTabChange && onTabChange('digitaltwin')}
+          aria-label="Abrir painel do gêmeo digital"
+          className="card-premium p-6 hover-lift cursor-pointer hover:border-emerald-500/40 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+        >
+          <div className="text-xs uppercase font-semibold tracking-widest text-slate-400 mb-4 flex items-center gap-2">
+            <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+              <Activity aria-hidden="true" size={16} className="text-emerald-400"/>
+            </div>
+            Score de Conforto
+          </div>
+
+          <div className="flex items-center gap-5">
+            <ScoreRing score={summary?.comfort_score ?? 0} size={90} />
+            <div>
+              <div className="text-3xl font-black text-white tabular-nums">
+                <AnimatedNum value={summary?.comfort_score} />
+              </div>
+              <div className="text-xs text-slate-500 mt-1">de 100 pontos</div>
+            </div>
+          </div>
+        </button>
       </div>
 
-      {/* ── Detecções ── */}
-      <div 
-        onClick={() => onTabChange && onTabChange('birds')}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onTabChange && onTabChange('birds');
-          }
-        }}
-        className="card-premium p-6 animate-fade-in-up stagger-2 hover-lift cursor-pointer hover:border-indigo-500/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
-        role="button" aria-label="Abrir painel de aves"
-        tabIndex={0}
-      >
-        <div className="flex justify-between items-start mb-4">
-          <div className="flex items-center gap-2 text-slate-400 font-semibold text-xs uppercase tracking-widest">
-            <div className="p-2 rounded-lg bg-indigo-500/10 border border-indigo-500/20">
-              <Bird size={16} className="text-indigo-400" />
-            </div>
-            Detecções IA
-          </div>
-          <div className="status-dot online" />
-        </div>
-        <div className="text-5xl font-black text-white tracking-tighter animate-count-up">
-          <AnimatedNum value={contagem} /> <span className="text-lg text-slate-500 font-bold uppercase ml-1">aves</span>
-        </div>
-        <div className="mt-4 flex gap-2">
-          <span className="text-xs font-medium text-slate-500 bg-slate-950/60 px-2.5 py-1 rounded-lg border border-slate-800/50">
-            YOLO v8 • ByteTrack
-          </span>
-        </div>
-      </div>
-
-      {/* ── Score de Conforto ── */}
-      <div 
-        onClick={() => onTabChange && onTabChange('digitaltwin')}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onTabChange && onTabChange('digitaltwin');
-          }
-        }}
-        className="card-premium p-6 animate-fade-in-up stagger-3 hover-lift cursor-pointer hover:border-emerald-500/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
-        role="button" aria-label="Abrir painel do gêmeo digital"
-        tabIndex={0}
-      >
-        <div className="text-xs uppercase font-semibold tracking-widest text-slate-400 mb-4 flex items-center gap-2">
-          <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-            <Activity size={16} className="text-emerald-400"/>
-          </div>
-          Score de Conforto
-        </div>
-
-        <div className="flex items-center gap-5">
-          <ScoreRing score={summary?.comfort_score ?? 0} size={90} />
-          <div>
-            <div className="text-3xl font-black text-white">
-              <AnimatedNum value={summary?.comfort_score} />
-            </div>
-            <div className="text-xs text-slate-500 mt-1">de 100 pontos</div>
-          </div>
-        </div>
-      </div>
-      
-      {/* ── AI Forecast Chart ── */}
+      {/* ── Previsão de peso (largura total) ── */}
       <WeightForecastChart token={token} serverIP={serverIP} />
-      
-    </div>
     </div>
   );
 }

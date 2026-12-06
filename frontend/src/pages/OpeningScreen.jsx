@@ -67,7 +67,7 @@ export default function OpeningScreen() {
             showLogo ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
           }`}
         >
-          ChickGuard AI
+          ChikGuard AI
         </h1>
         <p
           className={`text-slate-500 text-sm mb-10 transition-all duration-500 delay-300 ${
