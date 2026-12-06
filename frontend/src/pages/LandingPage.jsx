@@ -49,7 +49,7 @@ export default function LandingPage({ onLoginClick }) {
             <img src="/logo.jpeg" alt="ChikGuard Logo" className="w-8 h-8 object-contain rounded-md" />
           </div>
           <span className="text-xl lg:text-2xl font-extrabold tracking-tight text-white">
-            Chick<span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">Guard</span> AI
+            Chik<span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">Guard</span> AI
           </span>
         </div>
         <button
