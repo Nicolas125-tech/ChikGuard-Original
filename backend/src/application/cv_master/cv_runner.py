@@ -429,12 +429,16 @@ class SOTAPipelineRunner:
                     state.live_birds.pop(uid, None)
                     self.gait_analyzer.remove_track(uid)
 
-                state.species_counts = {
+                # Mutacao in-place: fastapi_birds importa o dict global por
+                # referencia (``from src.core.state import species_counts``);
+                # reatribuir aqui criaria um novo dict, invisivel ao endpoint.
+                state.species_counts.clear()
+                state.species_counts.update({
                     "total": len(state.live_birds),
                     "chicks": sum(1 for b in state.live_birds.values() if b["species"] == "chick"),
                     "hens": sum(1 for b in state.live_birds.values() if b["species"] == "hen"),
                     "huddling_status": huddling_label
-                }
+                })
 
                 if state.live_birds:
                     VIRTUAL_SCALE_CM_PER_PX_AT_1M = 0.09
@@ -454,13 +458,15 @@ class SOTAPipelineRunner:
                         weights.append(base_weight * perspective)
 
                     avg_weight = float(sum(weights) / len(weights)) if weights else 0.0
-                    state.weight_state = {
+                    # Mutacao in-place, pelo mesmo motivo de species_counts acima.
+                    state.weight_state.clear()
+                    state.weight_state.update({
                         "avg_weight_g": round(avg_weight, 1),
                         "ideal_weight_g": 350.0,
                         "count": len(state.live_birds),
                         "confidence": 0.85,
                         "updated_at": now
-                    }
+                    })
 
             # 5. Processamento de Alertas de Imobilidade (Carcass)
             if tracked is not None:
