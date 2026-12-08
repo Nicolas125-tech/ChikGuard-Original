@@ -150,3 +150,36 @@ def test_live_birds_formatting_and_sorting():
     assert items[1]["species"] == "bird" # default
     assert items[1]["species_label"] == "AVE" # default
     assert items[1]["bbox"] == [10, 20, 30, 40]
+
+def test_live_birds_species_counts_ignores_huddling_status_string():
+    """
+    Regression test: the CV runner writes "huddling_status" (a string)
+    into the shared species_counts dict, but BirdsLiveResponse requires
+    Dict[str, int]. The endpoint must expose only the int counts.
+    """
+    from src.core.state import species_counts
+
+    original_live_birds = dict(live_birds)
+    original_species_counts = dict(species_counts)
+    try:
+        live_birds.clear()
+        species_counts.clear()
+        species_counts.update({
+            "chicks": 2,
+            "hens": 1,
+            "total": 3,
+            "huddling_status": "CONFORTO TÉRMICO",
+        })
+
+        response = client.get("/api/birds/live")
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["species_counts"] == {"chicks": 2, "hens": 1, "total": 3}
+        assert "huddling_status" not in data["species_counts"]
+        assert all(type(value) is int for value in data["species_counts"].values())
+    finally:
+        live_birds.clear()
+        live_birds.update(original_live_birds)
+        species_counts.clear()
+        species_counts.update(original_species_counts)
